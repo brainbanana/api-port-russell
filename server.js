@@ -1,6 +1,7 @@
 "use strict";
 
 const express = require("express");
+const connectDatabase = require("./config/database");
 
 // Initialisation de l'application Express
 const app = express();
@@ -40,12 +41,26 @@ app.use((req, res) => {
     });
 });
 
-// Démarrage du serveur
+// Fonction asynchrone de démarrage du serveur
+async function startServer() {
+    try {
+        // Connexion à MongoDB avant le démarrage
+        await connectDatabase();
+
+        app.listen(PORT, () => {
+            console.log("Serveur du Port de Plaisance Russell démarré");
+            console.log(`Adresse : http://localhost:${PORT}`);
+        });
+
+    } catch (error) {
+        console.error("Impossible de démarrer le serveur.");
+        process.exit(1);
+    }
+}
+
+// Démarrage uniquement lors de l'exécution directe
 if (require.main === module) {
-    app.listen(PORT, () => {
-        console.log("Serveur du Port de Plaisance Russell démarré");
-        console.log(`Adresse : http://localhost:${PORT}`);
-    });
+    startServer();
 }
 
 // Exportation de l'application pour les futurs tests
