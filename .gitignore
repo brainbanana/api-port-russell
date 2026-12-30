@@ -1,0 +1,26 @@
+# Dépendances Node.js
+node_modules/
+
+# Variables d'environnement et secrets
+.env
+.env.*
+!.env.example
+
+# Fichiers de journalisation
+logs/
+*.log
+npm-debug.log*
+
+# Rapports de couverture des tests
+coverage/
+
+# Fichiers temporaires
+*.tmp
+*.temp
+
+# Configuration locale de VS Code
+.vscode/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
