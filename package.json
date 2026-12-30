@@ -20,5 +20,11 @@
   ],
   "author": "David Sacristain",
   "license": "UNLICENSED",
-  "type": "commonjs"
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  }
 }
