@@ -87,6 +87,7 @@ function simulerUtilisateur(
         _id: userId,
         name: "Capitainerie Russell",
         email: identifiants.email,
+        tokenVersion: 0,
 
         async comparePassword(password) {
 

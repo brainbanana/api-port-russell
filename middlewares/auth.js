@@ -61,13 +61,32 @@ async function authenticate(req, res, next) {
     try {
 
         const user = await User.findById(payload.sub)
-            .select("_id")
+            .select("_id +tokenVersion")
             .lean();
 
         if (!user) {
 
             return res.status(401).json({
                 error: "Authentification requise"
+            });
+        }
+
+        // Verification de la version enregistree dans MongoDB
+        if (
+            !Number.isSafeInteger(user.tokenVersion) ||
+            user.tokenVersion < 0
+        ) {
+
+            return res.status(401).json({
+                error: "Session invalide. Veuillez vous reconnecter."
+            });
+        }
+
+        // Verification de la validite de la session
+        if (payload.tokenVersion !== user.tokenVersion) {
+
+            return res.status(401).json({
+                error: "Session invalide. Veuillez vous reconnecter."
             });
         }
 

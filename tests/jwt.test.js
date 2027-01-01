@@ -42,7 +42,7 @@ afterEach(() => {
 
 // Test 1
 test("Un jeton JWT valide est genere", () => {
-    const token = generateToken(userId);
+    const token = generateToken(userId, 0);
 
     assert.equal(typeof token, "string");
     assert.equal(token.split(".").length, 3);
@@ -50,7 +50,7 @@ test("Un jeton JWT valide est genere", () => {
 
 // Test 2
 test("Un jeton valide est correctement verifie", () => {
-    const token = generateToken(userId);
+    const token = generateToken(userId, 0);
     const payload = verifyToken(token);
 
     assert.equal(payload.sub, userId);
@@ -58,7 +58,7 @@ test("Un jeton valide est correctement verifie", () => {
 
 // Test 3
 test("Le jeton possede une duree de validite de 1 heure", () => {
-    const token = generateToken(userId);
+    const token = generateToken(userId, 0);
     const payload = verifyToken(token);
 
     assert.equal(payload.exp - payload.iat, 3600);
@@ -66,7 +66,7 @@ test("Le jeton possede une duree de validite de 1 heure", () => {
 
 // Test 4
 test("Le jeton utilise uniquement l'algorithme HS256", () => {
-    const token = generateToken(userId);
+    const token = generateToken(userId, 0);
     const decoded = jwt.decode(token, { complete: true });
 
     assert.equal(decoded.header.alg, "HS256");
@@ -74,19 +74,19 @@ test("Le jeton utilise uniquement l'algorithme HS256", () => {
 
 // Test 5
 test("Le jeton ne contient aucune donnee confidentielle", () => {
-    const token = generateToken(userId);
+    const token = generateToken(userId, 0);
     const payload = verifyToken(token);
 
     assert.deepEqual(
         Object.keys(payload).sort(),
-        ["exp", "iat", "sub"]
+        ["exp", "iat", "sub", "tokenVersion"]
     );
 });
 
 // Test 6
 test("Un identifiant utilisateur invalide est refuse", () => {
     assert.throws(
-        () => generateToken("identifiant-invalide"),
+        () => generateToken("identifiant-invalide",0),
         /identifiant utilisateur est invalide/
     );
 });
@@ -104,7 +104,7 @@ test("Une cle secrete absente est refusee", () => {
     delete process.env.JWT_SECRET;
 
     assert.throws(
-        () => generateToken(userId),
+        () => generateToken(userId, 0),
         /absente ou invalide/
     );
 });
@@ -114,7 +114,7 @@ test("Une cle secrete invalide est refusee", () => {
     process.env.JWT_SECRET = "cle-trop-courte";
 
     assert.throws(
-        () => generateToken(userId),
+        () => generateToken(userId, 0),
         /absente ou invalide/
     );
 });
@@ -181,7 +181,7 @@ test("Un jeton signe avec une autre cle est refuse", () => {
 
 // Test 15
 test("Un jeton falsifie est refuse", () => {
-    const token = generateToken(userId);
+    const token = generateToken(userId, 0);
 
     const [header, payload, signature] = token.split(".");
 

@@ -5,11 +5,17 @@ const express = require("express");
 // Importation de la configuration MongoDB
 const connectDatabase = require("./config/database");
 
+// Intégration de l'initialisation au démarrage
+const { initializeUserLock } = require("./services/userLock");
+
 // Importation des protections HTTP
 const configureSecurity = require("./middlewares/security");
 
 // Importation des routes d'authentification
 const authRoutes = require("./routes/auth");
+
+// Intégration des routes utilisateurs dans Express
+const userRoutes = require("./routes/user");
 
 // Initialisation de l'application Express
 const app = express();
@@ -48,6 +54,8 @@ app.get("/api/health", (req, res) => {
 
 // Routes d'authentification
 app.use("/", authRoutes);
+
+app.use("/users", userRoutes);
 
 // Gestion des routes inexistantes
 app.use((req, res) => {
@@ -109,18 +117,31 @@ async function startServer() {
 
     try {
 
-        // Connexion à MongoDB avant le démarrage
+        // Connexion a MongoDB
         await connectDatabase();
 
+        // Initialisation du verrou utilisateur
+        await initializeUserLock();
+
+        console.log("Verrou utilisateur initialise.");
+
+        // Demarrage du serveur Express
         app.listen(PORT, () => {
 
-            console.log("Serveur du Port de Plaisance Russell démarré");
-            console.log(`Adresse : http://localhost:${PORT}`);
+            console.log(
+                "Serveur du Port de Plaisance Russell démarré"
+            );
+
+            console.log(
+                `Adresse : http://localhost:${PORT}`
+            );
         });
 
     } catch (error) {
 
-        console.error("Impossible de démarrer le serveur.");
+        console.error(
+            "Impossible de démarrer le serveur."
+        );
 
         process.exit(1);
     }

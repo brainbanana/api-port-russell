@@ -60,6 +60,7 @@ function creerUtilisateur(passwordValid = true) {
         name: "Capitainerie Russell",
         email: identifiants.email,
         password: "hash-fictif",
+        tokenVersion: 0,
 
         async comparePassword(password) {
 

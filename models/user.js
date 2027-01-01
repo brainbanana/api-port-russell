@@ -47,6 +47,19 @@ const userSchema = new mongoose.Schema({
             },
             message: "Le mot de passe ne doit pas dépasser 72 octets"
         }
+    },
+
+    tokenVersion: {
+        type: Number,
+        default: 0,
+        required: true,
+        min: 0,
+        max: Number.MAX_SAFE_INTEGER,
+        validate: {
+            validator: Number.isSafeInteger,
+            message: "La version du jeton doit être un entier valide"
+        },
+        select: false
     }
 
 }, {
@@ -57,23 +70,31 @@ const userSchema = new mongoose.Schema({
     toJSON: {
         transform: function (doc, ret) {
             delete ret.password;
+            delete ret.tokenVersion;
             return ret;
         }
     }
 });
 
-// Hachage automatique du mot de passe avant l'enregistrement
+// Hachage du mot de passe et version des jetons
 userSchema.pre("save", async function () {
 
-    // Ne pas hacher un mot de passe déjà enregistré et inchangé
+    // Aucun changement si le mot de passe est intact
     if (!this.isModified("password")) {
         return;
     }
 
+    // Hachage securise du mot de passe
     this.password = await bcrypt.hash(
         this.password,
-        SALT_ROUNDS
+        12
     );
+
+    // Invalidation des anciens jetons pour un compte existant
+    if (!this.isNew) {
+
+        this.$inc("tokenVersion", 1);
+    }
 });
 
 // Comparaison du mot de passe lors de l'authentification

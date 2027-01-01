@@ -50,7 +50,10 @@ afterEach(() => {
 
 // Simulation de MongoDB
 function simulerUtilisateur(
-    utilisateur = { _id: userId },
+    utilisateur = {
+        _id: userId,
+        tokenVersion: 0
+    },
     erreur = null
 ) {
 
@@ -107,7 +110,7 @@ test("Un JWT valide et un utilisateur existant sont acceptes", async () => {
     simulerUtilisateur();
 
     const { req, res, next } = creerContexte({
-        token: generateToken(userId)
+        token: generateToken(userId, 0)
     });
 
     await authenticate(req, res, next);
@@ -285,7 +288,7 @@ test("Un JWT sans expiration est refuse", async () => {
 // TEST 11
 test("Une cle JWT absente provoque une erreur interne", async () => {
 
-    const token = generateToken(userId);
+    const token = generateToken(userId, 0);
 
     delete process.env.JWT_SECRET;
 
@@ -324,7 +327,7 @@ test("Un utilisateur supprime ne peut plus acceder aux ressources", async () => 
     simulerUtilisateur(null);
 
     const { req, res, next } = creerContexte({
-        token: generateToken(userId)
+        token: generateToken(userId, 0)
     });
 
     await authenticate(req, res, next);
@@ -347,7 +350,7 @@ test("Une erreur MongoDB est transmise au gestionnaire Express", async () => {
     simulerUtilisateur(null, erreur);
 
     const { req, res, next } = creerContexte({
-        token: generateToken(userId)
+        token: generateToken(userId, 0)
     });
 
     await authenticate(req, res, next);
@@ -369,7 +372,7 @@ test("MongoDB est interroge avec l'identifiant du JWT", async () => {
     const recherche = simulerUtilisateur();
 
     const { req, res, next } = creerContexte({
-        token: generateToken(userId)
+        token: generateToken(userId, 0)
     });
 
     await authenticate(req, res, next);
@@ -417,11 +420,12 @@ test("Seul l'identifiant est transmis dans req.user", async () => {
         _id: userId,
         name: "Utilisateur fictif",
         email: "test@example.com",
-        password: "hash-fictif"
+        password: "hash-fictif",
+        tokenVersion: 0
     });
 
     const { req, res, next } = creerContexte({
-        token: generateToken(userId)
+        token: generateToken(userId, 0)
     });
 
     await authenticate(req, res, next);
@@ -433,6 +437,7 @@ test("Seul l'identifiant est transmis dans req.user", async () => {
     assert.equal(req.user.password, undefined);
     assert.equal(req.user.email, undefined);
     assert.equal(req.user.name, undefined);
+    assert.equal(req.user.tokenVersion, undefined);
 });
 
 // TEST 19
@@ -443,7 +448,7 @@ test("Un JWT Bearer valide permet l'authentification", async () => {
     const { req, res, next } = creerContexte({});
 
     req.headers = {
-        authorization: `Bearer ${generateToken(userId)}`
+        authorization: `Bearer ${generateToken(userId, 0)}`
     };
 
     await authenticate(req, res, next);
@@ -461,7 +466,7 @@ test("Le mode cookie est correctement identifie", async () => {
     simulerUtilisateur();
 
     const { req, res, next } = creerContexte({
-        token: generateToken(userId)
+        token: generateToken(userId, 0)
     });
 
     await authenticate(req, res, next);
@@ -528,7 +533,7 @@ test("Un Bearer valide avec un compte supprime est refuse", async () => {
     const { req, res, next } = creerContexte({});
 
     req.headers = {
-        authorization: `Bearer ${generateToken(userId)}`
+        authorization: `Bearer ${generateToken(userId, 0)}`
     };
 
     await authenticate(req, res, next);
@@ -544,7 +549,7 @@ test("Un cookie et un Bearer simultanes sont refuses", async () => {
 
     const recherche = simulerUtilisateur();
 
-    const token = generateToken(userId);
+    const token = generateToken(userId, 0);
 
     const { req, res, next } = creerContexte({
         token
@@ -599,7 +604,7 @@ test("Une erreur MongoDB avec Bearer est transmise a Express", async () => {
     const { req, res, next } = creerContexte({});
 
     req.headers = {
-        authorization: `Bearer ${generateToken(userId)}`
+        authorization: `Bearer ${generateToken(userId, 0)}`
     };
 
     await authenticate(req, res, next);

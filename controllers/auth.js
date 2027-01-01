@@ -57,7 +57,7 @@ async function verifyCredentials(body) {
     // Recherche de l'utilisateur dans MongoDB
     const user = await User.findOne({
         email: normalizedEmail
-    }).select("+password");
+    }).select("+password +tokenVersion");
 
     if (!user) {
 
@@ -114,7 +114,10 @@ async function login(req, res, next) {
         const user = result.user;
 
         // Génération du JWT
-        const token = generateToken(user._id.toString());
+        const token = generateToken(
+            user._id.toString(),
+            user.tokenVersion
+        );
 
         const payload = verifyToken(token);
 
@@ -160,7 +163,10 @@ async function loginApi(req, res, next) {
         const user = result.user;
 
         // Génération du JWT
-        const token = generateToken(user._id.toString());
+        const token = generateToken(
+            user._id.toString(),
+            user.tokenVersion
+        );
 
         const payload = verifyToken(token);
 
